@@ -1,0 +1,39 @@
+While coding in IntelliJ, you pause only at these moments:
+
+after finishing a class
+
+after wiring a feature
+
+when something feels “off”
+
+when something works but you don’t fully understand why
+
+At that point, you paste only the relevant code and ask one of these:
+
+🔹 Review Prompt (use this most)
+Review this class for:
+- separation of concerns
+- hidden coupling
+- future scaling issues
+
+Here is the code:
+
+🔹 Explain Prompt (high value)
+Explain what this code is doing as if I had to defend it in an interview.
+What assumptions am I making?
+
+🔹 Sanity Check Prompt
+Is this idiomatic Spring Boot?
+What would a senior engineer question here?
+
+🔹 Scope Guard (use when tempted to add more)
+Given today’s task, is this change in scope or acceptable?
+
+
+These prompts turn me into:
+
+a senior reviewer
+
+a design critic
+
+a guardrail against overengineering

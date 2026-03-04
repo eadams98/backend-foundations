@@ -1,0 +1,24 @@
+version: '1.0'
+
+services:
+  db:
+    image: postgres:16
+    container_name: chat-db
+    environment:
+      POSTGRES_DB: chatdb
+      POSTGRES_USER: chatuser
+      POSTGRES_PASSWORD: chatpass
+    ports:
+      - 5432:5432
+
+  app:
+    image: chat-app
+    container_name: chat-app
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/chatdb
+      SPRING_DATASOURCE_USERNAME: chatuser
+      SPRING_DATASOURCE_PASSWORD: chatpass
+    ports:
+      - 8080:8080

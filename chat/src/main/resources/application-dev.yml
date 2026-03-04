@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: "chat"
+  datasource:
+    url: jdbc:h2:mem:testdb
+    username: "${H2_USER}"
+    password: "${H2_PASS}"
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+server:
+  port: 8081
