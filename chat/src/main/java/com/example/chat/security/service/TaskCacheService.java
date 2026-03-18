@@ -1,8 +1,7 @@
-package com.example.chat.security.service.impl;
+package com.example.chat.security.service;
 
 import com.example.chat.dto.TaskDTO;
 
-import java.util.Map;
 import java.util.Optional;
 
 public interface TaskCacheService {

@@ -43,10 +43,10 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String idempotencyKey = request.getHeader(IDEMPOTENCY_HEADER);
         ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(response);
         boolean usingCachedResponse = false;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         try {
             //log.info("request method {}", request.getMethod());

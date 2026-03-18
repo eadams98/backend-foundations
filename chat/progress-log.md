@@ -337,3 +337,96 @@ What I intentionally did NOT do:
 - Did not refactor to Spring’s @Cacheable abstraction 
 - Did not over-optimize concurrency handling 
 - Did not prematurely scale caching beyond learning scope
+
+Day 26
+
+What I changed:
+- Fully removed ReadCachingFilter and its registration from SecurityConfig 
+- Enabled caching via @EnableCaching in application configuration 
+- Implemented @Cacheable on TaskService.findTaskById 
+- Implemented @CachePut on TaskService.createTask to keep cache consistent 
+- Moved caching responsibility from HTTP filter layer to service layer 
+- Verified GET endpoint now hits cache without manual wrapper logic 
+- Removed manual ConcurrentHashMap cache management code 
+- Confirmed no interference with JWT, rate limiting, or idempotency filters
+
+What I’m unsure about:
+- When to prefer @CacheEvict vs @CachePut in more complex update scenarios 
+- How TTL configuration should be tuned per endpoint in real systems 
+- When to move from in-memory cache to Redis in a production scenario 
+- How cache consistency behaves under multiple application instances 
+- How to properly test caching behavior in unit vs integration tests
+
+What I intentionally did NOT do:
+- Did not introduce Redis or distributed cache 
+- Did not implement custom cache manager 
+- Did not configure advanced eviction policies 
+- Did not optimize cache size limits 
+- Did not prematurely scale caching beyond current scope
+
+Day 27 – Observability with Actuator + Request Correlation
+
+What I changed:
+- Added and configured Spring Boot Actuator endpoints for service observability 
+- Exposed actuator endpoints: health, info, metrics, beans 
+- Secured actuator endpoints so only /actuator/health is public; all other actuator endpoints require ADMIN authority 
+- Implemented/validated request correlation via response header (request id) and included it in audit logs 
+- Verified audit logging includes timing (ms) per request and captures status codes reliably
+
+What I’m unsure about:
+- Which actuator endpoints should be exposed in a real production environment vs disabled entirely (e.g., beans)
+- Best practice naming for correlation id header (X-Request-Id vs X-Correlation-Id vs custom)
+- Whether correlation id should be stored in MDC so all logs include it automatically 
+- How to export metrics externally (Prometheus/Grafana) without exposing sensitive actuator endpoints
+
+What I intentionally did NOT do:
+- Did not add a Prometheus registry or wire metrics into Grafana dashboards 
+- Did not implement MDC-based correlation across all logs (kept it scoped to audit log)
+- Did not create custom Micrometer counters/timers beyond the existing request timing in the audit filter 
+- Did not harden actuator exposure by environment (dev vs prod profiles)
+- If you’re ready, I’ll give you Day 28 (this is where we start making your app feel like a “real service”: pagination + filtering + DTO mapping discipline + test coverage).
+
+Day 28 – Pagination + Sorting for Collection Endpoints
+
+What I changed:
+- Added paginated GET /tasks endpoint using Spring Data Pageable 
+- Returned Page<TaskDTO> directly from controller 
+- Enabled sorting support through Pageable query parameters 
+- Verified paging metadata was included in the response 
+- Confirmed sorting worked with sort=id,desc 
+- Used audit logging to observe endpoint latency and request behavior
+
+What I’m unsure about:
+- When to return Page<T> directly versus wrapping it in a custom response object 
+- When a simpler List<DTO> response is more appropriate than a paginated contract 
+- Whether exposing Spring’s pageable metadata directly is a good long-term API design choice 
+- How pagination should be handled for large datasets in public-facing APIs
+
+What I intentionally did NOT do:
+- Did not create a custom pagination response DTO 
+- Did not add filtering/search parameters beyond paging and sorting 
+- Did not optimize database queries beyond Spring Data pagination support 
+- Did not implement cursor-based pagination
+- id not redesign audit logging format beyond current implementation
+
+Day 30 – Filtering + Query Efficiency
+
+What I changed:
+- Added optional title-based filtering to GET /tasks endpoint 
+- Implemented repository query using findByTitleContainingIgnoreCase 
+- Integrated filtering with existing pagination and sorting logic 
+- Supported both filtered and non-filtered requests through conditional logic 
+- Verified filtering works with pagination and sorting combined
+
+What I’m unsure about:
+- How to handle multiple filters without creating many repository methods 
+- Best approach for scaling filtering logic as more parameters are added 
+- How complex filtering is handled in real production systems (dynamic queries vs multiple methods)
+- When filtering logic should move beyond simple Spring Data method naming
+
+What I intentionally did NOT do:
+- Did not implement dynamic query building (Specifications/Criteria API)
+- Did not support multiple filter fields beyond title 
+- Did not optimize queries with indexes or database tuning 
+- Did not validate or sanitize filter inputs beyond basic usage 
+- Did not introduce advanced search techniques (full-text search, etc.)

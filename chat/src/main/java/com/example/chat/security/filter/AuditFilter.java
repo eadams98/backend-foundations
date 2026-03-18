@@ -26,7 +26,7 @@ public class AuditFilter extends OncePerRequestFilter {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String username = (authentication == null || authentication.getName() == null) ? "NONE" : authentication.getName();
             long ms = (System.nanoTime() - start) / 1_000_000;
-            log.info("User: {} accessed {} with result {}, ms = {}", username, request.getRequestURI(), response.getStatus(), ms);
+            log.info("{} - User: {} accessed {} with result {}, ms = {}", response.getHeader("X-Response-Id"), username, request.getRequestURI()+"?"+(request.getQueryString() == null ? "" : request.getQueryString()), response.getStatus(), ms);
         }
     }
 }

@@ -84,11 +84,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 formateErrorResponse(request, response);
                 return;
             }
-        } else {
-            formateErrorResponse(request, response);
-            return;
         }
-
 
         log.info("JWT filter executing for {}", request.getRequestURI());
         filterChain.doFilter(request, response);

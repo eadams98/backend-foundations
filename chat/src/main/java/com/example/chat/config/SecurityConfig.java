@@ -33,15 +33,19 @@ public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
     private final RateLimitFilter rateLimitFilter;
     private final IdempotencyFilter idempotencyFilter;
-    private final ReadCachingFilter readCachingFilter;
+    //private final ReadCachingFilter readCachingFilter;
+    private final CorrelationIdFilter correlationIdFilter;
+    private final MdcFilter mdcFilter;
 
-    SecurityConfig(ObjectMapper objectMapper, AuditFilter auditFilter, JwtAuthFilter jwtAuthFilter, RateLimitFilter rateLimitFilter, IdempotencyFilter idempotencyFilter, ReadCachingFilter readCachingFilter) {
+    SecurityConfig(ObjectMapper objectMapper, AuditFilter auditFilter, JwtAuthFilter jwtAuthFilter, RateLimitFilter rateLimitFilter, IdempotencyFilter idempotencyFilter, CorrelationIdFilter correlationIdFilter, MdcFilter mdcFilter) {
         this.objectMapper = objectMapper;
         this.auditFilter = auditFilter;
         this.jwtAuthFilter = jwtAuthFilter;
         this.rateLimitFilter = rateLimitFilter;
         this.idempotencyFilter = idempotencyFilter;
-        this.readCachingFilter = readCachingFilter;
+        //this.readCachingFilter = readCachingFilter;
+        this.correlationIdFilter = correlationIdFilter;
+        this.mdcFilter = mdcFilter;
     }
 
     // @Component makes it A Spring bean
@@ -66,6 +70,15 @@ public class SecurityConfig {
     }
 
     @Bean
+    public FilterRegistrationBean<ReadCachingFilter> readCachingFilterRegistration(ReadCachingFilter filter) {
+        // stop spring from autowiring OncePerFilter beans.
+        // ex: my rateLimitingFilter was being registered even though I had it commented out
+        FilterRegistrationBean<ReadCachingFilter> reg = new FilterRegistrationBean<>(filter);
+        reg.setEnabled(false);
+        return reg;
+    }
+
+    @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
         return config.getAuthenticationManager();
     }
@@ -79,9 +92,10 @@ public class SecurityConfig {
                 })
                 .authorizeHttpRequests(auth -> {
                     auth
-                            .requestMatchers("/auth/login", "/error").permitAll()
+                            .requestMatchers("/auth/login", "/error", "/actuator/health", "/actuator").permitAll()
                             //.requestMatchers("/tasks/**").hasAuthority("ROLE_ADMIN") // spring adds ROLE_ prefix to roles so best to use authorities instead
                             .requestMatchers(new RegexRequestMatcher(".*/admin(/.*)?$", null)).hasAuthority("ADMIN")
+                            .requestMatchers("/actuator/info", "/actuator/metrics", "/actuator/beans").hasAuthority("ADMIN")
                             .anyRequest()
                             .authenticated();
                 }).exceptionHandling(exception -> {
@@ -122,10 +136,12 @@ public class SecurityConfig {
                 });
 
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(correlationIdFilter, JwtAuthFilter.class);
+        http.addFilterAfter(mdcFilter, CorrelationIdFilter.class);
         http.addFilterAfter(rateLimitFilter, JwtAuthFilter.class);
         http.addFilterAfter(auditFilter, RateLimitFilter.class);
         http.addFilterAfter(idempotencyFilter, AuditFilter.class);
-        http.addFilterAfter(readCachingFilter, IdempotencyFilter.class);
+        //http.addFilterAfter(readCachingFilter, IdempotencyFilter.class);
         return http.build();
     }
 

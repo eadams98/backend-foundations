@@ -1,7 +1,7 @@
 package com.example.chat.security.filter;
 
 import com.example.chat.dto.TaskDTO;
-import com.example.chat.security.service.impl.TaskCacheService;
+import com.example.chat.security.service.TaskCacheService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
